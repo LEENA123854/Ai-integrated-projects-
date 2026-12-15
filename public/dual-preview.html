@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>CPAS Dual Preview — Both Portals</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0fdf4;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+    /* TOP BAR */
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:#ffffff;border-bottom:2px solid #d1fae5;gap:12px;flex-shrink:0;box-shadow:0 1px 8px rgba(16,185,129,0.08)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#059669,#10b981);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 12px rgba(16,185,129,0.35)}
+    .brand-text{font-weight:800;font-size:16px;color:#111827;letter-spacing:-0.3px}
+    .brand-sub{font-size:10px;color:#10b981;font-weight:700;letter-spacing:0.08em;text-transform:uppercase}
+    .status-pill{display:flex;align-items:center;gap:7px;background:#f0fdf4;border:1px solid #a7f3d0;border-radius:20px;padding:5px 14px}
+    .status-dot{width:7px;height:7px;border-radius:50%;background:#10b981;animation:pulse-dot 2s ease-in-out infinite}
+    @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+    .status-text{font-size:12px;color:#065f46;font-weight:600}
+    .topbar-actions{display:flex;gap:7px}
+    .btn{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all 0.15s}
+    .btn-white{background:#fff;border:1.5px solid #d1fae5;color:#374151}
+    .btn-white:hover{background:#f0fdf4;border-color:#a7f3d0;color:#111827}
+    .btn-green{background:linear-gradient(135deg,#059669,#10b981);color:white;box-shadow:0 3px 10px rgba(16,185,129,0.3)}
+    .btn-green:hover{transform:scale(1.03);box-shadow:0 4px 14px rgba(16,185,129,0.4)}
+    .btn-purple{background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;box-shadow:0 3px 10px rgba(124,58,237,0.3)}
+    .btn-purple:hover{transform:scale(1.03)}
+    .btn-red{background:rgba(239,68,68,0.1);border:1.5px solid rgba(239,68,68,0.25);color:#dc2626}
+    .btn-red:hover{background:rgba(239,68,68,0.18)}
+
+    /* PANELS WRAPPER */
+    .panels{display:flex;flex:1;gap:4px;background:#e5e7eb;overflow:hidden;padding:4px}
+
+    /* PANEL */
+    .panel{flex:1;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1.5px solid #d1fae5;background:#ffffff;box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+
+    /* PANEL HEADER */
+    .panel-header{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1.5px solid #f0f0f0;flex-shrink:0}
+    .panel-header.rec{background:linear-gradient(135deg,rgba(5,150,105,0.08),rgba(16,185,129,0.04))}
+    .panel-header.cand{background:linear-gradient(135deg,rgba(124,58,237,0.08),rgba(168,85,247,0.04))}
+    .badge{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    .badge-rec{background:rgba(5,150,105,0.12);border:1px solid rgba(5,150,105,0.25);color:#065f46}
+    .badge-cand{background:rgba(124,58,237,0.12);border:1px solid rgba(124,58,237,0.25);color:#5b21b6}
+    .url-bar{flex:1;display:flex;align-items:center;gap:7px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:7px;padding:4px 10px;font-size:11px;color:#6b7280;overflow:hidden}
+    .url-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#374151;font-weight:500}
+    .reload-btn{width:26px;height:26px;border-radius:7px;background:#f3f4f6;border:1px solid #e5e7eb;color:#6b7280;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+    .reload-btn:hover{background:#e5e7eb;color:#111827}
+
+    /* NAV LINKS */
+    .panel-nav{display:flex;gap:2px;padding:6px 10px;border-bottom:1px solid #f3f4f6;background:#fafafa;flex-wrap:wrap;flex-shrink:0}
+    .navlink{padding:3px 10px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#6b7280;transition:all .15s}
+    .navlink:hover{background:#f3f4f6;color:#111827}
+    .navlink.active-r{background:rgba(5,150,105,0.1);color:#065f46;border:1px solid rgba(5,150,105,0.2)}
+    .navlink.active-c{background:rgba(124,58,237,0.1);color:#5b21b6;border:1px solid rgba(124,58,237,0.2)}
+
+    /* IFRAME */
+    .iframe-wrap{flex:1;position:relative;overflow:hidden}
+    iframe{width:100%;height:100%;border:none;display:block}
+
+    /* LOADING */
+    .loading{position:absolute;inset:0;background:#f9fafb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;transition:opacity .4s}
+    .loading.hidden{opacity:0;pointer-events:none}
+    .spinner{width:36px;height:36px;border:3px solid #e5e7eb;border-radius:50%}
+    .sp-rec{border-top-color:#10b981;animation:spin .8s linear infinite}
+    .sp-cand{border-top-color:#8b5cf6;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading-text{font-size:13px;color:#9ca3af;font-weight:500}
+
+    /* DIVIDER */
+    .divider{width:4px;background:#d1fae5;flex-shrink:0;cursor:col-resize;position:relative;transition:background .2s}
+    .divider:hover,.divider.dragging{background:#10b981}
+
+    /* STATUS BAR */
+    .statusbar{display:flex;align-items:center;justify-content:space-between;padding:4px 16px;background:#fff;border-top:1px solid #d1fae5;font-size:10px;color:#9ca3af;flex-shrink:0}
+    .sl{display:flex;align-items:center;gap:12px}
+    .si{display:flex;align-items:center;gap:5px}
+    .dg{width:6px;height:6px;border-radius:50%;background:#10b981}
+    .dp{width:6px;height:6px;border-radius:50%;background:#8b5cf6}
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">&#127891;</div>
+    <div>
+      <div class="brand-text">CPAS</div>
+      <div class="brand-sub">Dual Preview</div>
+    </div>
+  </div>
+  <div class="status-pill">
+    <div class="status-dot"></div>
+    <span class="status-text">localhost:3000 &mdash; Live</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-white" onclick="reloadBoth()">&#8635; Reload Both</button>
+    <button class="btn btn-green" onclick="openFull('hr','/dashboard')">&#127970; HR Full Tab</button>
+    <button class="btn btn-purple" onclick="openFull('student','/candidate')">&#127891; Student Full Tab</button>
+    <button class="btn btn-red" onclick="clearAll()">&#128465; Clear Roles</button>
+  </div>
+</div>
+
+<!-- PANELS -->
+<div class="panels" id="panels">
+
+  <!-- RECRUITER -->
+  <div class="panel" id="pr">
+    <div class="panel-header rec">
+      <div class="badge badge-rec">&#127970; HR Recruiter</div>
+      <div class="url-bar"><span>&#128274;</span><span class="url-text" id="url-r">localhost:3000/dashboard</span></div>
+      <button class="reload-btn" onclick="reload('r')" title="Reload">&#8635;</button>
+    </div>
+    <div class="panel-nav" id="nav-r">
+      <button class="navlink" onclick="go('r','/dashboard',this)">Dashboard</button>
+      <button class="navlink" onclick="go('r','/drive/pipeline',this)">Pipeline</button>
+      <button class="navlink" onclick="go('r','/drive/postings',this)">Postings</button>
+      <button class="navlink" onclick="go('r','/drive/offers',this)">Offers</button>
+      <button class="navlink" onclick="go('r','/drive/interviews',this)">Interviews</button>
+      <button class="navlink" onclick="go('r','/ai',this)">AI Engine</button>
+      <button class="navlink" onclick="go('r','/governance',this)">Governance</button>
+      <button class="navlink" onclick="go('r','/settings/profile',this)">Settings</button>
+    </div>
+    <div class="iframe-wrap">
+      <div class="loading" id="ld-r"><div class="spinner sp-rec"></div><div class="loading-text">Loading HR Portal&hellip;</div></div>
+      <iframe id="fr-r" src="about:blank" onload="loaded('r')"
+        sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-top-navigation-by-user-activation allow-downloads"
+        allow="camera;microphone;autoplay;fullscreen"></iframe>
+    </div>
+  </div>
+
+  <div class="divider" id="div"></div>
+
+  <!-- CANDIDATE -->
+  <div class="panel" id="pc">
+    <div class="panel-header cand">
+      <div class="badge badge-cand">&#127891; Student</div>
+      <div class="url-bar"><span>&#128274;</span><span class="url-text" id="url-c">localhost:3000/candidate</span></div>
+      <button class="reload-btn" onclick="reload('c')" title="Reload">&#8635;</button>
+    </div>
+    <div class="panel-nav" id="nav-c">
+      <button class="navlink" onclick="go('c','/candidate',this)">Dashboard</button>
+      <button class="navlink" onclick="go('c','/candidate/jobs',this)">Browse Jobs</button>
+      <button class="navlink" onclick="go('c','/candidate/applications',this)">Applications</button>
+      <button class="navlink" onclick="go('c','/candidate/prep',this)">Interview Prep</button>
+      <button class="navlink" onclick="go('c','/candidate/profile',this)">Profile</button>
+    </div>
+    <div class="iframe-wrap">
+      <div class="loading" id="ld-c"><div class="spinner sp-cand"></div><div class="loading-text">Loading Student Portal&hellip;</div></div>
+      <iframe id="fr-c" src="about:blank" onload="loaded('c')"
+        sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-top-navigation-by-user-activation allow-downloads"
+        allow="camera;microphone;autoplay;fullscreen"></iframe>
+    </div>
+  </div>
+
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="sl">
+    <div class="si"><div class="dg"></div><span id="st-r">HR Portal &mdash; Loading&hellip;</span></div>
+    <div class="si"><div class="dp"></div><span id="st-c">Student Portal &mdash; Loading&hellip;</span></div>
+  </div>
+  <div>&#9889; CPAS Dual Preview &middot; <span id="clock"></span></div>
+</div>
+
+<script>
+var B='http://localhost:3000';
+var pendingR=false,pendingC=false;
+
+function relay(role,path){
+  var s="localStorage.setItem('placepro_role','"+role+"');window.location.replace('"+B+path+"');";
+  return 'data:text/html;charset=utf-8,'+encodeURIComponent('<!DOCTYPE html><html><body><script>'+s+'<\/script></body></html>');
+}
+
+function loadR(path){
+  document.getElementById('ld-r').classList.remove('hidden');
+  pendingR=true;
+  document.getElementById('fr-r').src=relay('hr',path);
+  document.getElementById('url-r').textContent='localhost:3000'+path;
+}
+function loadC(path){
+  document.getElementById('ld-c').classList.remove('hidden');
+  pendingC=true;
+  document.getElementById('fr-c').src=relay('student',path);
+  document.getElementById('url-c').textContent='localhost:3000'+path;
+}
+
+function loaded(p){
+  setTimeout(function(){
+    var id='ld-'+p, sid='st-'+p;
+    document.getElementById(id).classList.add('hidden');
+    document.getElementById(sid).textContent=(p==='r'?'HR Portal':'Student Portal')+' \u2014 \u2713 Ready';
+  },800);
+}
+
+function go(p,path,btn){
+  var c=document.getElementById('nav-'+p);
+  c.querySelectorAll('.navlink').forEach(function(b){b.classList.remove('active-r','active-c')});
+  if(btn)btn.classList.add(p==='r'?'active-r':'active-c');
+  if(p==='r')loadR(path);else loadC(path);
+}
+
+function reload(p){if(p==='r')loadR('/dashboard');else loadC('/candidate');}
+
+function reloadBoth(){loadR('/dashboard');loadC('/candidate');}
+
+function openFull(role,path){
+  var w=window.open('','_blank');
+  if(w){w.document.write('<script>localStorage.setItem(\'placepro_role\',\''+role+'\');window.location.replace(\''+B+path+'\');<\/script>');w.document.close();}
+}
+
+function clearAll(){
+  if(confirm('Reset roles? Both panels will go to role selector.')){loadR('/');loadC('/');}
+}
+
+// Draggable divider
+var div=document.getElementById('div'),pr=document.getElementById('pr'),pc=document.getElementById('pc');
+var dragging=false,sx=0,sw=0;
+div.addEventListener('mousedown',function(e){dragging=true;sx=e.clientX;sw=pr.offsetWidth;div.classList.add('dragging');document.body.style.cursor='col-resize';document.body.style.userSelect='none';});
+document.addEventListener('mousemove',function(e){
+  if(!dragging)return;
+  var tot=pr.offsetWidth+pc.offsetWidth;
+  var nw=Math.max(320,Math.min(tot-320,sw+(e.clientX-sx)));
+  pr.style.flex='none';pr.style.width=nw+'px';pc.style.flex='none';pc.style.width=(tot-nw)+'px';
+});
+document.addEventListener('mouseup',function(){dragging=false;div.classList.remove('dragging');document.body.style.cursor='';document.body.style.userSelect='';});
+
+// Clock
+setInterval(function(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);
+document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+// Init
+window.addEventListener('load',function(){setTimeout(reloadBoth,150);});
+</script>
+</body>
+</html>

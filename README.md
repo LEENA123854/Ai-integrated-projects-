@@ -1,4 +1,4 @@
-# TalentHub — Next.js Setup Guide
+
 
 ## Prerequisites
 
